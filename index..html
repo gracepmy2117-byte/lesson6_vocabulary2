@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第6课 生词练习</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Noto Sans JP",sans-serif;background:#f3f7ff;color:#1f2a44} .app{max-width:760px;margin:auto;min-height:100vh;padding:24px 16px 50px}.card{background:#fff;border-radius:24px;padding:24px;box-shadow:0 10px 30px rgba(30,64,175,.12);margin:16px 0}.top{text-align:center}.school{font-size:14px;color:#5b6b8c}.title{font-size:30px;font-weight:800;color:#1d4ed8;margin:8px 0}.subtitle{font-size:16px;color:#64748b}.menu{display:grid;gap:14px;margin-top:20px}.btn{border:0;border-radius:18px;padding:16px 18px;font-size:18px;font-weight:700;background:#2563eb;color:#fff;cursor:pointer;box-shadow:0 5px 14px rgba(37,99,235,.25)}.btn.secondary{background:#eaf1ff;color:#1d4ed8;box-shadow:none}.btn.ghost{background:#fff;color:#1d4ed8;border:2px solid #dbeafe;box-shadow:none}.btn:disabled{opacity:.55}.word-big{font-size:60px;font-weight:900;text-align:center;color:#1d4ed8;margin:10px 0}.emoji{font-size:70px;text-align:center;margin:8px 0}.pinyin{text-align:center;font-size:26px;color:#334155;margin:6px 0}.jp{text-align:center;font-size:22px;color:#475569;margin:6px 0}.example{background:#f8fafc;border-radius:16px;padding:18px;text-align:center;font-size:24px;margin-top:16px}.nav{display:flex;gap:10px;margin-top:18px}.nav .btn{flex:1}.progress{text-align:center;color:#64748b;font-size:14px}.q-title{font-size:24px;font-weight:800;margin:12px 0;text-align:center}.question{font-size:24px;text-align:center;margin:20px 0}.options{display:grid;gap:12px}.option{border:2px solid #dbeafe;border-radius:16px;padding:16px;font-size:21px;background:#fff;cursor:pointer;text-align:left}.option.selected{border-color:#2563eb;background:#eff6ff}.option.correct{border-color:#16a34a;background:#ecfdf5}.option.wrong{border-color:#dc2626;background:#fef2f2}.result{text-align:center;font-size:22px;font-weight:800;margin:16px 0}.small{font-size:15px;color:#64748b;text-align:center}.score{font-size:48px;font-weight:900;color:#1d4ed8;text-align:center}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.tag{background:#f1f5f9;border-radius:14px;padding:10px;text-align:center}.hide{display:none}.footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:20px}@media(max-width:520px){.title{font-size:26px}.word-big{font-size:52px}.question{font-size:22px}.option{font-size:19px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="home" class="card top">
+    <div class="school">上海大学东京校 Chinese Learning Platform</div>
+    <div class="title">第6课 生词练习</div>
+    <div class="subtitle">学习生词、做练习、完成小测验</div>
+    <div class="menu">
+      <button class="btn" onclick="startLearn()">📖 学习生词</button>
+      <button class="btn secondary" onclick="startPractice()">🎮 随机练习</button>
+      <button class="btn secondary" onclick="startQuiz()">📝 小测验</button>
+    </div>
+    <div class="footer">建议手机横屏或竖屏都可以使用</div>
+  </div>
+
+  <div id="learn" class="card hide">
+    <div class="progress" id="learnProgress"></div>
+    <div class="emoji" id="learnEmoji"></div>
+    <div class="word-big" id="learnWord"></div>
+    <div class="pinyin" id="learnPinyin"></div>
+    <div class="jp" id="learnJp"></div>
+    <div class="example" id="learnExample"></div>
+    <div class="nav">
+      <button class="btn ghost" onclick="prevWord()">上一个</button>
+      <button class="btn" onclick="nextWord()">下一个</button>
+    </div>
+    <button class="btn secondary" style="width:100%;margin-top:12px" onclick="showHome()">返回首页</button>
+  </div>
+
+  <div id="practice" class="card hide">
+    <div class="progress" id="qProgress"></div>
+    <div class="q-title" id="qType"></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="result" id="result"></div>
+    <div class="nav">
+      <button class="btn secondary" onclick="showHome()">返回首页</button>
+      <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>下一题</button>
+    </div>
+  </div>
+
+  <div id="finish" class="card hide top">
+    <div class="title">完成！</div>
+    <div class="score" id="scoreText"></div>
+    <div class="subtitle" id="scoreSub"></div>
+    <div class="menu">
+      <button class="btn" onclick="startQuiz()">再测一次</button>
+      <button class="btn secondary" onclick="startPractice()">随机练习</button>
+      <button class="btn ghost" onclick="showHome()">返回首页</button>
+    </div>
+  </div>
+</div>
+<script>
+const words = [
+  {w:'叫',p:'jiào',jp:'～という・呼ぶ',e:'我叫小王。',emoji:'🙋'},
+  {w:'人',p:'rén',jp:'人',e:'教室里有很多人。',emoji:'👤'},
+  {w:'有',p:'yǒu',jp:'ある・いる',e:'我有一个哥哥。',emoji:'✅'},
+  {w:'和',p:'hé',jp:'～と',e:'我和朋友去学校。',emoji:'🤝'},
+  {w:'没有',p:'méiyǒu',jp:'ない・いない',e:'我没有哥哥。',emoji:'❌'},
+  {w:'医生',p:'yīshēng',jp:'医者',e:'我爸爸是医生。',emoji:'👨‍⚕️'},
+  {w:'也',p:'yě',jp:'～も',e:'我也是学生。',emoji:'➕'},
+  {w:'岁',p:'suì',jp:'歳',e:'我十八岁。',emoji:'🎂'},
+  {w:'小学',p:'xiǎoxué',jp:'小学校',e:'我妹妹在小学学习。',emoji:'🏫'},
+  {w:'都',p:'dōu',jp:'みんな・全部',e:'我们都是学生。',emoji:'👥'},
+  {w:'中学生',p:'zhōngxuéshēng',jp:'中学生',e:'他是中学生。',emoji:'🎒'},
+  {w:'大学生',p:'dàxuéshēng',jp:'大学生',e:'我是大学生。',emoji:'🎓'},
+  {w:'现在',p:'xiànzài',jp:'今',e:'我现在在学校。',emoji:'⏰'},
+  {w:'大学',p:'dàxué',jp:'大学',e:'上海大学很大。',emoji:'🏛️'},
+  {w:'留学生',p:'liúxuéshēng',jp:'留学生',e:'我是中国留学生。',emoji:'🌏'},
+  {w:'姓',p:'xìng',jp:'姓',e:'我姓田中。',emoji:'🪪'},
+  {w:'哪',p:'nǎ',jp:'どの・どこ',e:'你是哪国人？',emoji:'❓'},
+  {w:'国',p:'guó',jp:'国',e:'你是哪国人？',emoji:'🌐'},
+  {w:'位',p:'wèi',jp:'名（丁寧な量詞）',e:'这位是王老师。',emoji:'🧍'},
+  {w:'小姐',p:'xiǎojiě',jp:'～さん・お嬢さん',e:'王小姐是职员。',emoji:'👩'},
+  {w:'同学',p:'tóngxué',jp:'クラスメート',e:'他是我的同学。',emoji:'👫'},
+  {w:'名字',p:'míngzi',jp:'名前',e:'你的名字是什么？',emoji:'🏷️'},
+  {w:'一共',p:'yígòng',jp:'全部で',e:'我们班一共有二十个人。',emoji:'🔢'},
+  {w:'女儿',p:'nǚ’ér',jp:'娘',e:'她有一个女儿。',emoji:'👧'},
+  {w:'儿子',p:'érzi',jp:'息子',e:'他有一个儿子。',emoji:'👦'},
+  {w:'做',p:'zuò',jp:'する',e:'你做什么工作？',emoji:'🛠️'},
+  {w:'工作',p:'gōngzuò',jp:'仕事・働く',e:'我在公司工作。',emoji:'💼'},
+  {w:'公司',p:'gōngsī',jp:'会社',e:'我爸爸在公司工作。',emoji:'🏢'},
+  {w:'职员',p:'zhíyuán',jp:'会社員・職員',e:'她是公司职员。',emoji:'👔'},
+  {w:'孩子',p:'háizi',jp:'子ども',e:'他有两个孩子。',emoji:'🧒'},
+  {w:'多大',p:'duō dà',jp:'何歳',e:'你多大？',emoji:'🎈'}
+];
+const wrongForms = {
+  '医生':['医身','医生子','衣生'], '留学生':['留学身','流学生','留学人'], '公司':['公可','工司','公司子'], '工作':['工做','共作','工作子'], '名字':['名子','明字','名字子'], '同学':['同字','同觉','同学子'], '现在':['现再','见在','现在子'], '大学生':['大学身','大字生','大学人'], '中学生':['中学身','中学生子','中学人'], '小学':['小字','小学子','少学'], '女儿':['女人','女儿子','女子'], '儿子':['儿了','儿人','儿字'], '职员':['只员','职圆','职员子']
+};
+let learnIndex=0, mode='practice', qs=[], qi=0, score=0, answered=false;
+function hideAll(){['home','learn','practice','finish'].forEach(id=>document.getElementById(id).classList.add('hide'))}
+function showHome(){hideAll();document.getElementById('home').classList.remove('hide')}
+function startLearn(){learnIndex=0;hideAll();document.getElementById('learn').classList.remove('hide');renderLearn()}
+function renderLearn(){const x=words[learnIndex];document.getElementById('learnProgress').textContent=`${learnIndex+1} / ${words.length}`;document.getElementById('learnEmoji').textContent=x.emoji;document.getElementById('learnWord').textContent=x.w;document.getElementById('learnPinyin').textContent=x.p;document.getElementById('learnJp').textContent=x.jp;document.getElementById('learnExample').textContent=x.e}
+function nextWord(){learnIndex=(learnIndex+1)%words.length;renderLearn()}
+function prevWord(){learnIndex=(learnIndex-1+words.length)%words.length;renderLearn()}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function choiceOptions(correct, pool){let opts=[correct]; for(const item of shuffle(pool)){ if(item!==correct && !opts.includes(item)) opts.push(item); if(opts.length===4) break;} return shuffle(opts)}
+function makeQuestion(type, word){
+  if(type==='jp') return {type:'看日语选中文', q:word.jp, answer:word.w, options:choiceOptions(word.w, words.map(x=>x.w))};
+  if(type==='pinyin') return {type:'看拼音选汉字', q:word.p, answer:word.w, options:choiceOptions(word.w, words.map(x=>x.w))};
+  if(type==='emoji') return {type:'看图片/符号选词', q:word.emoji, answer:word.w, options:choiceOptions(word.w, words.map(x=>x.w))};
+  if(type==='wrong') {let wrong=wrongForms[word.w]||[word.w+'子','字'+word.w,word.w.slice(0,1)+'人']; return {type:'选正确写法', q:'下面哪个写法正确？', answer:word.w, options:shuffle([word.w,...wrong]).slice(0,4)}}
+  return {type:'看例句选词', q:word.e.replace(word.w,'_____'), answer:word.w, options:choiceOptions(word.w, words.map(x=>x.w))};
+}
+function buildQuestions(n){const types=['jp','pinyin','emoji','wrong','sentence'];let arr=[];for(let i=0;i<n;i++){const word=shuffle(words)[0]; const type=types[i%types.length]; arr.push(makeQuestion(type,word));}return arr}
+function startPractice(){mode='practice';qs=buildQuestions(15);qi=0;score=0;hideAll();document.getElementById('practice').classList.remove('hide');renderQ()}
+function startQuiz(){mode='quiz';qs=buildQuestions(20);qi=0;score=0;hideAll();document.getElementById('practice').classList.remove('hide');renderQ()}
+function renderQ(){answered=false;const q=qs[qi];document.getElementById('qProgress').textContent=`${qi+1} / ${qs.length}`;document.getElementById('qType').textContent=q.type;document.getElementById('question').textContent=q.q;document.getElementById('result').textContent='';document.getElementById('nextBtn').disabled=true;const box=document.getElementById('options');box.innerHTML='';q.options.forEach(opt=>{const div=document.createElement('button');div.className='option';div.textContent=opt;div.onclick=()=>selectOption(div,opt);box.appendChild(div)})}
+function selectOption(el,opt){if(answered)return;answered=true;const q=qs[qi];document.querySelectorAll('.option').forEach(b=>{if(b.textContent===q.answer)b.classList.add('correct')});if(opt===q.answer){score++;document.getElementById('result').textContent='✅ 回答正确！'}else{el.classList.add('wrong');document.getElementById('result').textContent=`❌ 回答错误。正确答案：${q.answer}`}document.getElementById('nextBtn').disabled=false}
+function nextQuestion(){if(qi<qs.length-1){qi++;renderQ()}else{finish()}}
+function finish(){hideAll();document.getElementById('finish').classList.remove('hide');document.getElementById('scoreText').textContent=`${score} / ${qs.length}`;document.getElementById('scoreSub').textContent=`正确率：${Math.round(score/qs.length*100)}%`}
+</script>
+</body>
+</html>
